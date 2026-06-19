@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beacon — Video streaming homepage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff;
+    --bg-secondary:#f9f9f9;
+    --hover:#e5e5e5;
+    --hover-soft:#f2f2f2;
+    --line:#e5e5e5;
+    --text:#0f0f0f;
+    --text-dim:#606060;
+    --text-faint:#909090;
+    --accent:#ff0000;
+    --accent-dark:#cc0000;
+    --radius-sm:8px;
+    --radius-md:12px;
+    --sidebar-w:240px;
+    --sidebar-w-mini:72px;
+    --header-h:56px;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Roboto', Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
+  img{display:block; max-width:100%;}
+
+  ::-webkit-scrollbar{width:10px; height:10px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:#cfcfcf; border-radius:8px; border:2px solid var(--bg);}
+  ::-webkit-scrollbar-thumb:hover{background:#b8b8b8;}
+
+  /* ================= HEADER ================= */
+  .site-header{
+    position:sticky;
+    top:0;
+    z-index:100;
+    height:var(--header-h);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding:0 16px;
+    background:var(--bg);
+    border-bottom:1px solid var(--line);
+  }
+
+  .header-left{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    flex-shrink:0;
+  }
+
+  .menu-toggle{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:40px; height:40px;
+    border-radius:50%;
+    flex-shrink:0;
+  }
+  .menu-toggle:hover{background:var(--hover-soft);}
+  .menu-toggle svg{width:24px; height:24px;}
+
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:4px;
+  }
+  .brand-mark{width:30px; height:21px; flex-shrink:0;}
+  .brand-word{
+    font-family:'Roboto', sans-serif;
+    font-weight:700;
+    font-size:20px;
+    letter-spacing:-0.03em;
+    color:var(--text);
+  }
+
+  .header-center{
+    flex:1;
+    display:flex;
+    justify-content:center;
+    max-width:720px;
+  }
+  .search-form{
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .search-shell{
+    flex:1;
+    display:flex;
+    align-items:center;
+    height:40px;
+    border:1px solid #ccc;
+    border-radius:20px 0 0 20px;
+    border-right:none;
+    overflow:hidden;
+    background:var(--bg);
+  }
+  .search-shell:focus-within{
+    border-color:#1c62b9;
+    box-shadow:inset 0 0 0 1px #1c62b9;
+  }
+  .search-shell input{
+    flex:1;
+    height:100%;
+    border:none;
+    outline:none;
+    background:none;
+    color:var(--text);
+    font-size:16px;
+    padding:0 0 0 16px;
+    font-family:inherit;
+  }
+  .search-shell input::placeholder{color:var(--text-faint);}
+  .search-submit{
+    width:64px; height:40px;
+    flex-shrink:0;
+    background:var(--bg-secondary);
+    border:1px solid #ccc;
+    border-radius:0 20px 20px 0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .search-submit:hover{background:var(--hover);}
+  .search-submit svg{width:20px; height:20px;}
+  .mic-btn{
+    width:40px; height:40px;
+    border-radius:50%;
+    background:var(--bg-secondary);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .mic-btn:hover{background:var(--hover);}
+  .mic-btn svg{width:18px; height:18px;}
+
+  .search-icon-mobile{display:none;}
+
+  .header-right{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-shrink:0;
+  }
+  .icon-btn{
+    position:relative;
+    width:40px; height:40px;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:50%;
+  }
+  .icon-btn:hover{background:var(--hover-soft);}
+  .icon-btn svg{width:24px; height:24px; color:var(--text);}
+  .badge-dot{
+    position:absolute;
+    top:6px; right:7px;
+    min-width:8px; height:8px;
+    border-radius:50%;
+    background:var(--accent);
+    border:1.5px solid var(--bg);
+  }
+  .avatar-btn{
+    width:32px; height:32px;
+    border-radius:50%;
+    overflow:hidden;
+    flex-shrink:0;
+    margin-left:4px;
+  }
+  .avatar-btn img{width:100%; height:100%; object-fit:cover;}
+
+  /* ================= LAYOUT ================= */
+  .app-shell{
+    display:flex;
+    align-items:flex-start;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    position:sticky;
+    top:var(--header-h);
+    width:var(--sidebar-w);
+    height:calc(100vh - var(--header-h));
+    flex-shrink:0;
+    overflow-y:auto;
+    padding:12px 8px 40px;
+    transition:width .15s ease;
+  }
+
+  .nav-group{margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid var(--line);}
+  .nav-group:last-of-type{border-bottom:none;}
+  .nav-label{
+    font-size:16px;
+    font-weight:500;
+    color:var(--text);
+    padding:8px 12px 8px 24px;
+  }
+  .nav-item{
+    display:flex;
+    align-items:center;
+    gap:24px;
+    padding:10px 12px;
+    border-radius:var(--radius-sm);
+    font-size:14px;
+    font-weight:400;
+    color:var(--text);
+    margin-bottom:2px;
+  }
+  .nav-item svg{width:24px; height:24px; flex-shrink:0;}
+  .nav-item:hover{background:var(--hover-soft);}
+  .nav-item.active{background:var(--hover); font-weight:500;}
+
+  .explore-dot{display:none;}
+
+  /* mini state on tablet */
+  .sidebar.mini .nav-label,
+  .sidebar.mini .nav-item span{display:none;}
+  .sidebar.mini .nav-item{
+    flex-direction:column;
+    gap:6px;
+    padding:14px 4px 10px;
+    font-size:10px;
+    text-align:center;
+  }
+  .sidebar.mini{width:var(--sidebar-w-mini);}
+  .sidebar.mini .nav-item .label-mini{display:block;}
+
+  .label-mini{display:none;}
+
+  /* ---------- Sidebar overlay (mobile) ---------- */
+  .sidebar-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.5);
+    z-index:90;
+  }
+
+  /* ---------- Main ---------- */
+  .main{
+    flex:1;
+    min-width:0;
+    padding:0 24px 60px;
+  }
+
+  .pill-row{
+    position:sticky;
+    top:var(--header-h);
+    z-index:50;
+    background:var(--bg);
+    display:flex;
+    gap:12px;
+    overflow-x:auto;
+    padding:12px 0 12px;
+    scrollbar-width:none;
+  }
+  .pill-row::-webkit-scrollbar{display:none;}
+  .pill{
+    flex-shrink:0;
+    padding:7px 14px;
+    font-size:14px;
+    font-weight:500;
+    background:var(--bg-secondary);
+    border-radius:8px;
+    white-space:nowrap;
+    transition:background .15s ease;
+  }
+  .pill:hover{background:var(--hover);}
+  .pill.active{background:var(--text); color:#fff;}
+
+  .section-heading{
+    font-size:18px;
+    font-weight:500;
+    margin:20px 0 14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .section-heading .pulse{
+    width:9px; height:9px;
+    border-radius:50%;
+    background:var(--accent);
+    animation:pulse 1.6s infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(255,0,0,0.45);}
+    70%{box-shadow:0 0 0 7px rgba(255,0,0,0);}
+    100%{box-shadow:0 0 0 0 rgba(255,0,0,0);}
+  }
+
+  /* ---------- Video grid ---------- */
+  .video-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+    gap:24px 16px;
+    padding-bottom:8px;
+  }
+
+  .card{
+    display:flex;
+    flex-direction:column;
+    cursor:pointer;
+  }
+  .thumb-wrap{
+    position:relative;
+    border-radius:var(--radius-md);
+    overflow:hidden;
+    aspect-ratio:16/9;
+    background:var(--bg-secondary);
+    transition:border-radius .15s ease;
+  }
+  .card:hover .thumb-wrap{border-radius:4px;}
+  .thumb-wrap img{
+    width:100%; height:100%;
+    object-fit:cover;
+    transition:transform .35s ease;
+  }
+  .card:hover .thumb-wrap img{transform:scale(1.03);}
+
+  .duration-chip{
+    position:absolute;
+    bottom:6px; right:6px;
+    background:rgba(0,0,0,0.8);
+    color:#fff;
+    font-size:12px;
+    font-weight:500;
+    padding:2px 4px;
+    border-radius:4px;
+    letter-spacing:0.01em;
+  }
+  .live-chip{
+    position:absolute;
+    bottom:6px; left:6px;
+    display:flex; align-items:center; gap:5px;
+    background:var(--accent);
+    color:#fff;
+    font-size:12px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    padding:2px 6px 2px 6px;
+    border-radius:4px;
+  }
+
+  .card-body{
+    display:flex;
+    gap:12px;
+    margin-top:12px;
+  }
+  .card-avatar{
+    width:36px; height:36px;
+    border-radius:50%;
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .card-avatar img{width:100%; height:100%; object-fit:cover;}
+  .card-meta{min-width:0;}
+  .card-title{
+    font-size:14px;
+    font-weight:500;
+    line-height:20px;
+    color:var(--text);
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+    margin-bottom:4px;
+  }
+  .card-channel{
+    font-size:13px;
+    color:var(--text-dim);
+    margin-bottom:1px;
+    display:flex;
+    align-items:center;
+    gap:4px;
+  }
+  .verified{width:13px; height:13px; color:var(--text-faint); flex-shrink:0;}
+  .card-stats{
+    font-size:13px;
+    color:var(--text-dim);
+  }
+
+  /* ================= FOOTER ================= */
+  .footer{
+    margin-top:46px;
+    padding-top:24px;
+    border-top:1px solid var(--line);
+    color:var(--text-faint);
+    font-size:12.5px;
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .footer-links{display:flex; gap:16px; flex-wrap:wrap;}
+  .footer-links a:hover{color:var(--text-dim);}
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 1100px){
+    .sidebar{display:none;}
+    .sidebar.show-mini{display:block;}
+  }
+
+  @media (max-width: 860px){
+    .sidebar{
+      display:block;
+      position:fixed;
+      left:0;
+      top:0;
+      height:100vh;
+      width:280px;
+      background:var(--bg);
+      transform:translateX(-100%);
+      transition:transform .25s ease;
+      z-index:95;
+      padding-top:16px;
+    }
+    .sidebar.mini{width:280px;}
+    .sidebar.mini .nav-item{flex-direction:row; padding:10px 12px; font-size:14px;}
+    .sidebar.mini .nav-item span, .sidebar.mini .nav-label{display:block;}
+    .sidebar.mini .label-mini{display:none;}
+    body.nav-open .sidebar{transform:translateX(0);}
+    body.nav-open .sidebar-overlay{display:block;}
+    .main{padding:0 16px 50px;}
+  }
+
+  @media (max-width: 640px){
+    .site-header{gap:8px; padding:0 8px;}
+    .header-center{display:none;}
+    .search-icon-mobile{display:flex;}
+    .header-right .icon-btn.upload-btn{display:none;}
+    body.search-open .header-center{
+      display:flex;
+      position:fixed;
+      top:0; left:0; right:0;
+      height:var(--header-h);
+      z-index:120;
+      background:var(--bg);
+      padding:8px;
+      max-width:none;
+    }
+    body.search-open .header-left,
+    body.search-open .header-right{display:none;}
+    .video-grid{grid-template-columns:1fr 1fr; gap:16px 10px;}
+    .card-avatar{width:28px; height:28px;}
+    .card-title{font-size:13px;}
+    .pill{padding:6px 12px; font-size:13px;}
+    .footer{flex-direction:column;}
+  }
+
+  @media (max-width: 420px){
+    .video-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header class="site-header">
+    <div class="header-left">
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="#" class="brand">
+        <svg class="brand-mark" viewBox="0 0 30 21" fill="none">
+          <rect width="30" height="21" rx="6" fill="#ff0000"/>
+          <path d="M12 6l8 4.5-8 4.5z" fill="#ffffff"/>
+        </svg>
+        <span class="brand-word">YOUTUBE</span>
+      </a>
+    </div>
+
+    <div class="header-center">
+      <form class="search-form" id="searchForm">
+        <div class="search-shell">
+          <input type="text" placeholder="Search">
+          <button type="submit" class="search-submit" aria-label="Search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </button>
+        </div>
+        <button type="button" class="mic-btn" aria-label="Search with voice">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <button class="icon-btn search-icon-mobile" id="searchToggle" aria-label="Open search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+
+    <div class="header-right">
+      <button class="icon-btn upload-btn" aria-label="Create / upload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      </button>
+      <button class="icon-btn" aria-label="Notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span class="badge-dot"></span>
+      </button>
+      <a href="#" class="avatar-btn">
+        <img src="https://i.pravatar.cc/80?img=47" alt="Your profile">
+      </a>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar">
+      <nav class="nav-group">
+        <a href="#" class="nav-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Home</span>
+        </a>
+        <a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><polygon points="11 9 16 12 11 15" fill="currentColor" stroke="none"/></svg>
+          <span>Shorts</span>
+        </a>
+        <a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.1l4 4-4 4"/><path d="M3 12.2v-2a4 4 0 0 1 4-4h12.8M7 21.9l-4-4 4-4"/><path d="M21 11.8v2a4 4 0 0 1-4 4H4.2"/></svg>
+          <span>Subscriptions</span>
+        </a>
+      </nav>
+
+      <nav class="nav-group">
+        <div class="nav-label">You</div>
+        <a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>History</span>
+        </a>
+        <a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+          <span>Playlists</span>
+        </a>
+        <a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
+          <span>Your videos</span>
+        </a>
+        <a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/></svg>
+          <span>Watch later</span>
+        </a>
+        <a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          <span>Liked videos</span>
+        </a>
+      </nav>
+
+      <nav class="nav-group">
+        <div class="nav-label">Explore</div>
+        <a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          <span>Trending</span>
+        </a>
+        <a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span>Music</span>
+        </a>
+        <a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>
+          <span>Gaming</span>
+        </a>
+        <a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>News</span>
+        </a>
+        <a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg>
+          <span>Sports</span>
+        </a>
+        <a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.5 2.5 3 6 3s6-1.5 6-3v-5"/></svg>
+          <span>Learning</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <main class="main">
+      <div class="pill-row">
+        <button class="pill active">All</button>
+        <button class="pill">Live</button>
+        <button class="pill">Music</button>
+        <button class="pill">Gaming</button>
+        <button class="pill">Cooking</button>
+        <button class="pill">Technology</button>
+        <button class="pill">Travel</button>
+        <button class="pill">Design</button>
+        <button class="pill">Comedy</button>
+        <button class="pill">Podcasts</button>
+        <button class="pill">Science</button>
+        <button class="pill">Sports</button>
+      </div>
+
+      <h2 class="section-heading"><span class="pulse"></span>Live right now</h2>
+      <section class="video-grid" id="liveGrid"></section>
+
+      <h2 class="section-heading">Recommended for you</h2>
+      <section class="video-grid" id="recGrid"></section>
+
+      <footer class="footer">
+        <span>© 2026 Beacon Streaming. All rights reserved.</span>
+        <div class="footer-links">
+          <a href="#">About</a>
+          <a href="#">Help</a>
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Creators</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+<script>
+  // ---------- Data ----------
+  const liveVideos = [
+    { topic:'flowers,garden', title:"Golden hour in the tulip rows — full bloom walkthrough", channel:"Petal & Stem", views:"2.4K watching", avatar:12 },
+    { topic:'mountains,sunrise', title:"Sunrise basecamp stream — clear skies above 4,000m", channel:"Ridge Line", views:"1.6K watching", avatar:23 },
+    { topic:'puppy,animal', title:"Foster puppy playtime — meet the new litter", channel:"Furrow Farm", views:"3.1K watching", avatar:31 },
+    { topic:'baby,toddler', title:"Baby's first taste of mashed banana — live reaction", channel:"Little Steps", views:"980 watching", avatar:8 },
+  ];
+
+  const recVideos = [
+    { topic:'cooking,pasta', title:"15-minute creamy garlic pasta, start to finish", channel:"Low Flame Kitchen", views:"482K views", time:"2 days ago", duration:"14:08", avatar:5, verified:true },
+    { topic:'mountain,hiking', title:"Solo trek across the ridge — three days, no signal", channel:"Ridge Line", views:"1.1M views", time:"1 week ago", duration:"21:45", avatar:14, verified:true },
+    { topic:'rose,flower', title:"Pruning roses the right way, step by step", channel:"Petal & Stem", views:"96K views", time:"3 days ago", duration:"9:32", avatar:19 },
+    { topic:'elephant,wildlife', title:"A herd crossing the river at dawn, filmed from a distance", channel:"Furrow Farm", views:"310K views", time:"5 days ago", duration:"17:02", avatar:27, verified:true },
+    { topic:'bread,baking', title:"A full year of sourdough mistakes, condensed", channel:"Low Flame Kitchen", views:"205K views", time:"2 weeks ago", duration:"12:51", avatar:31 },
+    { topic:'baby,sleeping', title:"Building a calmer bedtime routine for a six-month-old", channel:"Little Steps", views:"77K views", time:"6 hours ago", duration:"26:14", avatar:23 },
+    { topic:'snowcapped,peak', title:"Why this peak is nearly impossible to summit in winter", channel:"Ridge Line", views:"640K views", time:"1 month ago", duration:"58:00", avatar:12, verified:true },
+    { topic:'kitten,cat', title:"Rescued kittens, eight weeks later — full update", channel:"Furrow Farm", views:"154K views", time:"4 days ago", duration:"19:23", avatar:8 },
+    { topic:'sunflower,field', title:"Walking through a sunflower field at peak season", channel:"Petal & Stem", views:"38K views", time:"yesterday", duration:"6:47", avatar:19 },
+    { topic:'curry,spices', title:"A weeknight curry that actually tastes like the restaurant", channel:"Low Flame Kitchen", views:"212K views", time:"3 weeks ago", duration:"34:10", avatar:31, verified:true },
+    { topic:'baby,crawling', title:"Milestones at nine months — what actually happened", channel:"Little Steps", views:"88K views", time:"2 months ago", duration:"15:39", avatar:8 },
+    { topic:'orchid,bloom', title:"Getting orchids to rebloom indoors, no greenhouse needed", channel:"Petal & Stem", views:"129K views", time:"5 days ago", duration:"11:05", avatar:19 },
+  ];
+
+  // Topic-relevant realistic stock photos (LoremFlickr, CC-licensed)
+  function thumb(topic, i){ return `https://loremflickr.com/480/270/${topic}?lock=${i}`; }
+  function av(n){ return `https://i.pravatar.cc/72?img=${n}`; }
+
+  function liveCard(v, i){
+    return `
+      <article class="card">
+        <div class="thumb-wrap">
+          <img src="${thumb(v.topic, i)}" alt="${v.title}" loading="lazy">
+          <span class="live-chip">Live</span>
+        </div>
+        <div class="card-body">
+          <div class="card-avatar"><img src="${av(v.avatar)}" alt="${v.channel}"></div>
+          <div class="card-meta">
+            <div class="card-title">${v.title}</div>
+            <div class="card-channel">${v.channel}</div>
+            <div class="card-stats">${v.views}</div>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  function recCard(v, i){
+    return `
+      <article class="card">
+        <div class="thumb-wrap">
+          <img src="${thumb(v.topic, i + 100)}" alt="${v.title}" loading="lazy">
+          <span class="duration-chip">${v.duration}</span>
+        </div>
+        <div class="card-body">
+          <div class="card-avatar"><img src="${av(v.avatar)}" alt="${v.channel}"></div>
+          <div class="card-meta">
+            <div class="card-title">${v.title}</div>
+            <div class="card-channel">
+              ${v.channel}
+              ${v.verified ? '<svg class="verified" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 9.5 4.5 6 4l-1 3.5L1.5 9l1.5 3-1.5 3L4.5 16 5.5 19.5 9 19l2.5 2.5L14 19l3.5.5L18.5 16l3-1-1.5-3 1.5-3-3-1.5L17.5 4 14 4.5z"/></svg>' : ''}
+            </div>
+            <div class="card-stats">${v.views} · ${v.time}</div>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  document.getElementById('liveGrid').innerHTML = liveVideos.map(liveCard).join('');
+  document.getElementById('recGrid').innerHTML = recVideos.map(recCard).join('');
+
+  // ---------- Sidebar toggle ----------
+  const menuToggle = document.getElementById('menuToggle');
+  const overlay = document.getElementById('sidebarOverlay');
+  const sidebar = document.getElementById('sidebar');
+  menuToggle.addEventListener('click', () => {
+    if (window.innerWidth <= 860) {
+      document.body.classList.toggle('nav-open');
+    } else {
+      sidebar.classList.toggle('mini');
+    }
+  });
+  overlay.addEventListener('click', () => document.body.classList.remove('nav-open'));
+
+  // ---------- Mobile search toggle ----------
+  const searchToggle = document.getElementById('searchToggle');
+  searchToggle.addEventListener('click', () => {
+    document.body.classList.add('search-open');
+    document.querySelector('.search-shell input').focus();
+  });
+  document.addEventListener('click', (e) => {
+    if (document.body.classList.contains('search-open') &&
+        !e.target.closest('.header-center') && e.target !== searchToggle) {
+      document.body.classList.remove('search-open');
+    }
+  });
+
+  // ---------- Pills ----------
+  document.querySelectorAll('.pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelector('.pill.active')?.classList.remove('active');
+      p.classList.add('active');
+    });
+  });
+
+  document.getElementById('searchForm').addEventListener('submit', e => e.preventDefault());
+</script>
+
+</body>
+</html>
